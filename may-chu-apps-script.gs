@@ -38,6 +38,10 @@ function verify(tok){
   const ttl=Math.max(60,Math.min(3000,(+j.exp)-Math.floor(Date.now()/1000)));
   c.put(k,em,ttl);return em;
 }
+function newSid(em){const sid=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');
+  PropertiesService.getScriptProperties().setProperty('s_'+sid,em+'|'+(Date.now()+30*864e5));return sid}
+function checkSid(sid){if(!sid||!/^[a-f0-9]{64}$/.test(sid))throw 'auth';const p=PropertiesService.getScriptProperties();const v=p.getProperty('s_'+sid);if(!v)throw 'auth';
+  const i=v.lastIndexOf('|'),em=v.slice(0,i),exp=+v.slice(i+1);if(exp<Date.now()){p.deleteProperty('s_'+sid);throw 'auth'}return em}
 function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function users(){const s=sh('PhanQuyen');const v=s.getDataRange().getValues().slice(1);
   return v.map((r,i)=>({email:String(r[0]||'').trim().toLowerCase(),ten:String(r[1]||r[0]||'').trim(),vt:VT.indexOf(String(r[2]).trim())>=0?String(r[2]).trim():(String(r[2]||'').trim()?'Nhân viên':'Chỉ xem'),row:i+2})).filter(u=>u.email)}
@@ -67,13 +71,15 @@ function diffTxt(a,b){const o=[];const ks={};Object.keys(a).concat(Object.keys(b
 function doPost(e){
   try{
     const q=JSON.parse(e.postData.contents);
-    const em=verify(q.token);
+    if(q.a==='logout'){try{if(q.sid&&/^[a-f0-9]{64}$/.test(q.sid))PropertiesService.getScriptProperties().deleteProperty('s_'+q.sid)}catch(e){}return out({ok:true})}
+    const em=q.sid?checkSid(q.sid):verify(q.token);
     const us=users();const u=us.find(x=>x.email===em);
-    if(!u)return out({ok:false,err:'denied',email:em});
+    if(!u){if(q.sid)try{PropertiesService.getScriptProperties().deleteProperty('s_'+q.sid)}catch(e){}return out({ok:false,err:'denied',email:em})}
+    const sid=q.sid?null:newSid(em);
     const me={email:em,ten:u.ten,vt:u.vt};
     if(q.a==='load'||q.a==='poll'){const m=readAll();const since=+q.since||0;const ch=[];let ts=since;
       for(const k in m){const r=m[k];if(q.a==='load'||r.t>since){ch.push({l:r.l,id:r.id,d:r.d});}ts=Math.max(ts,r.t)}
-      return out({ok:true,me:me,ch:ch,ts:ts})}
+      return out({ok:true,me:me,ch:ch,ts:ts,sid:sid})}
     if(q.a==='set'){
       const l=String(q.l),id=String(q.id);
       if(!/^(xa|cum|cauhinh|tuan|nv)$/.test(l)||!/^[\w-]{1,60}$/.test(id))return out({ok:false,err:'bad'});
