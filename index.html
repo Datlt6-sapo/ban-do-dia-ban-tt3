@@ -168,6 +168,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips.sm .chip{min-height:36px;padding:5px 12px;font-size:14px}
 .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tim{position:relative;flex:1 1 220px;min-width:200px}.tim input{width:100%;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--bg)}
+.goiy{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.15);max-height:320px;overflow:auto;padding:4px}
+.goiy button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px;min-height:40px}
+.goiy button span{color:var(--mut);font-size:13px;white-space:nowrap}.goiy button.on,.goiy button:hover{background:var(--card)}.goiy .k{padding:10px;color:var(--mut);font-size:14px}
 .mrow select{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:16px}
 .mrow label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
 .mapbox{position:relative;background:var(--card);border-radius:18px;padding:10px}
@@ -230,6 +234,7 @@ button,input,textarea,select{font:inherit;color:inherit}
     <div class="chips" id="lop"></div>
     <div class="chips sm" id="dtchon" hidden></div>
     <div class="mrow">
+      <div class="tim"><input id="timxa" type="search" placeholder="Tìm xã, phường…" aria-label="Tìm xã trên bản đồ" autocomplete="off"><div id="goiy" class="goiy" role="listbox" hidden></div></div>
       <select id="vung" hidden aria-hidden="true"></select><button type="button" class="chip" id="dangxem" hidden></button>
       <select id="nvloc" aria-label="Lọc theo nhân viên"></select>
       <label><input type="checkbox" id="hienten" checked> Hiện tên xã</label>
@@ -484,6 +489,24 @@ svg.addEventListener('click',e=>{if(moved){moved=false;return}
   if(gomCum){upd(id,{cum:cumId(X[id])===gomCum?'_':gomCum});return}
   if(giaoNv){const k='n_'+nvk;upd(id,{[k]:nvId(rec(id),nvk)===giaoNv?'':giaoNv});return}
   choose(id,true)});
+
+/* tìm xã */
+const bo=s=>String(s).toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const XI=M.w.map(w=>({w,k:bo(w.t+' '+w.n)}));
+let gi=[],gsel=0;
+function goiY(){const q=bo($('timxa').value.trim()),box=$('goiy');if(!q){box.hidden=true;return}
+  gi=XI.filter(x=>x.k.includes(q)).sort((a,b)=>(bo(a.w.n).startsWith(q)?0:1)-(bo(b.w.n).startsWith(q)?0:1)||a.w.n.localeCompare(b.w.n,'vi')).slice(0,12).map(x=>x.w);gsel=0;
+  box.innerHTML=gi.length?gi.map((w,i)=>{const c=CC[cumId(w)];return `<button type="button" role="option" data-id="${w.id}" class="${i===gsel?'on':''}">${esc(w.t)} ${esc(w.n)}<span>${c?esc(c.ten.replace(/^Cụm /,'')):PV[w.p]}</span></button>`}).join(''):`<div class="k">Không tìm thấy xã nào.</div>`;box.hidden=false}
+function denXa(id){const w=X[id];if(!w)return;$('goiy').hidden=true;$('timxa').value=w.t+' '+w.n;
+  if(vung&&!inVung(w)){vung='';}
+  const b=PATH[id].getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,W=Math.max(b.width,b.height*M.W/M.H)*2.4+60,H=W*M.H/M.W;
+  vb=[cx-W/2,cy-H/2,W,H];setVB();choose(id,false);paintAll();$('map').scrollIntoView({behavior:'smooth',block:'center'})}
+$('timxa').addEventListener('input',goiY);$('timxa').addEventListener('focus',goiY);
+$('timxa').addEventListener('keydown',e=>{const bs=[...$('goiy').querySelectorAll('button')];if(!bs.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();gsel=(gsel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===gsel));bs[gsel].scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'){e.preventDefault();denXa(bs[gsel].dataset.id)}if(e.key==='Escape')$('goiy').hidden=true});
+$('goiy').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)denXa(b.dataset.id)});
+document.addEventListener('click',e=>{if(!e.target.closest('.tim'))$('goiy').hidden=true});
 
 /* lớp & bộ lọc */
 const LOPS=[['tong','Tổng hợp'],['cum','Cụm'],...IT,['nv','Nhân viên'],['dt','Đối thủ'],['sk','Sự kiện xã']];
