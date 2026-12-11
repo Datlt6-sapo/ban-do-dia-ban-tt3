@@ -36,7 +36,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:calc(100vw - 32px)}
 .toast[hidden]{display:none}
 .seg.ro{opacity:.45;pointer-events:none}
-.r-khac #themnv,.r-khac #themcum,.r-khac [data-giao],.r-khac [data-del],.r-khac [data-gom],.r-khac [data-ren],.r-khac [data-xc]{display:none!important}
+.r-khac #themcum,.r-khac [data-giao],.r-noql #themnv,.r-noql [data-del],.r-khac [data-gom],.r-khac [data-ren],.r-khac [data-xc]{display:none!important}
 .r-khac #hanrow input,.r-khac .tru select{pointer-events:none;opacity:.6}
 .r-xem .tag{pointer-events:none}
 @media(max-width:600px){.ghme{top:auto;bottom:10px}}
@@ -268,7 +268,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 </div></section>
 <section class="band nvs"><div class="wrap">
   <div class="bar"><div><h2>Giao địa bàn theo nhân viên</h2><p class="lead">Danh sách người dùng lấy từ trang "PhanQuyen" trong bảng tính Google. Thêm ở đây hoặc sửa thẳng trong bảng tính. Xếp theo điểm: mỗi mục xong +10, đang làm +5, quá hạn −10. Mỗi người ôm bao nhiêu xã và tiến độ tới đâu. Mỗi hạng mục giao người riêng. Bấm "Giao nhanh", chọn hạng mục, rồi bấm lần lượt các xã trên bản đồ.</p></div>
-    <form class="ctl" id="themnv"><input id="tennv" placeholder="Họ tên" aria-label="Họ tên" maxlength="60"><input id="emnv" type="email" placeholder="Email Google" aria-label="Email Google" required><select id="vtnv" aria-label="Vai trò"><option>Nhân viên</option><option>Giám đốc</option><option>Chỉ xem</option></select><button type="submit">Cấp quyền</button></form></div>
+    <form class="ctl" id="themnv"><input id="tennv" placeholder="Họ tên" aria-label="Họ tên" maxlength="60"><input id="emnv" type="email" placeholder="Email Google" aria-label="Email Google" required><select id="vtnv" aria-label="Vai trò"><option>Nhân viên</option><option>TPKD</option><option>Giám đốc</option><option>Chỉ xem</option></select><button type="submit">Cấp quyền</button></form></div>
   <div class="nvgrid" id="nvgrid"></div>
 </div></section>
 
@@ -353,7 +353,7 @@ async function ghStart(tok){GH.token=tok;try{sessionStorage.setItem('ghTok',tok)
     if(e.code==='denied'){const p=ghJwt(tok)||{};ghShow('Email '+(p.email||'')+' chưa được cấp quyền. Liên hệ giám đốc trung tâm để được thêm vào danh sách, rồi đăng nhập lại.')}
     else if(e.code==='auth')ghShow('Đăng nhập chưa hợp lệ, vui lòng thử lại.');else ghShow(e.message)}}
 function ghBadge(){const m=GH.me;if(!m)return;const b=$g('ghme');b.hidden=false;
-  document.body.classList.toggle('r-gd',m.vt==='Giám đốc');document.body.classList.toggle('r-khac',m.vt!=='Giám đốc');document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');
+  const ql=m.vt==='Giám đốc'||m.vt==='TPKD';document.body.classList.toggle('r-gd',ql);document.body.classList.toggle('r-khac',!ql);document.body.classList.toggle('r-noql',m.vt!=='Giám đốc');document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');
   b.innerHTML='';const s=document.createElement('span');s.textContent=m.ten+' · '+m.vt;b.appendChild(s);
   if(m.vt==='Giám đốc'&&GH_SHEET.startsWith('https://')){const a=document.createElement('a');a.href=GH_SHEET;a.target='_blank';a.rel='noopener';a.textContent='Bảng phân quyền';b.appendChild(a)}
   const o=document.createElement('button');o.type='button';o.textContent='Đăng xuất';o.onclick=()=>{try{sessionStorage.removeItem('ghTok');google.accounts.id.disableAutoSelect()}catch(e){}location.reload()};b.appendChild(o)}
@@ -822,7 +822,7 @@ const saveLocal=()=>{try{localStorage.setItem('bdxa',JSON.stringify({S,NV,CO,HAN
 const fail=()=>{const st=$('fst');if(st)st.textContent='Lưu thất bại — kiểm tra quyền chỉnh sửa trang'};
 function toast(m,ok){const t=$('toast');t.textContent=m;t.style.background=ok?'var(--deep)':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 GH.toast=toast;GH.revert=(l,id,prev)=>{if(l==='xa'){if(prev)S[id]={...prev};else delete S[id]}if(l==='cum'){if(prev)CO[id]={...prev};else delete CO[id]}if(l==='cauhinh'&&id==='han'){for(const [k] of IT)HAN[k]=prev&&okD(prev[k])?prev[k]:''}paintAll()};
-const isGD=()=>!!(GH.me&&GH.me.vt==='Giám đốc');
+const isGD=()=>!!(GH.me&&(GH.me.vt==='Giám đốc'||GH.me.vt==='TPKD'));
 const isTruong=w=>{const c=CC[cumId(w)];return !!(c&&c.truong&&GH.me&&c.truong===GH.me.email)};
 function canKey(id,k){if(!GH.me)return false;if(isGD())return true;if(GH.me.vt==='Chỉ xem')return false;const w=X[id],r=rec(id),tr=isTruong(w);
   if(k==='cum')return false;if(/^n_|^h_/.test(k)||k==='nv')return tr;if(IT.some(([x])=>x===k))return tr||nvId(r,k)===GH.me.email;
