@@ -36,7 +36,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:calc(100vw - 32px)}
 .toast[hidden]{display:none}
 .seg.ro{opacity:.45;pointer-events:none}
-.r-khac #themcum,.r-khac [data-giao],.r-noql #themnv,.r-noql [data-del],.r-khac [data-gom],.r-khac [data-ren],.r-khac [data-xc]{display:none!important}
+.r-khac #themcum,.r-khac [data-giao],.r-khac #themnv,.r-khac [data-del],.r-khac [data-gom],.r-khac [data-ren],.r-khac [data-xc]{display:none!important}
 .r-khac #hanrow input,.r-khac .tru select{pointer-events:none;opacity:.6}
 .r-xem .tag{pointer-events:none}
 @media(max-width:600px){.ghme{top:auto;bottom:10px}}
@@ -267,8 +267,8 @@ button,input,textarea,select{font:inherit;color:inherit}
   <div class="nvgrid" id="cumgrid"></div>
 </div></section>
 <section class="band nvs"><div class="wrap">
-  <div class="bar"><div><h2>Giao địa bàn theo nhân viên</h2><p class="lead">Danh sách người dùng lấy từ trang "PhanQuyen" trong bảng tính Google. Thêm ở đây hoặc sửa thẳng trong bảng tính. Xếp theo điểm: mỗi mục xong +10, đang làm +5, quá hạn −10. Mỗi người ôm bao nhiêu xã và tiến độ tới đâu. Mỗi hạng mục giao người riêng. Bấm "Giao nhanh", chọn hạng mục, rồi bấm lần lượt các xã trên bản đồ.</p></div>
-    <form class="ctl" id="themnv"><input id="tennv" placeholder="Họ tên" aria-label="Họ tên" maxlength="60"><input id="emnv" type="email" placeholder="Email Google" aria-label="Email Google" required><select id="vtnv" aria-label="Vai trò"><option>Nhân viên</option><option>TPKD</option><option>Giám đốc</option><option>Chỉ xem</option></select><button type="submit">Cấp quyền</button></form></div>
+  <div class="bar"><div><h2>Giao địa bàn theo nhân viên</h2><p class="lead">Xếp theo điểm: mỗi mục xong +10, đang làm +5, quá hạn −10. Mỗi người ôm bao nhiêu xã và tiến độ tới đâu. Mỗi hạng mục giao người riêng. Bấm "Giao nhanh", chọn hạng mục, rồi bấm lần lượt các xã trên bản đồ.</p></div>
+    <form class="ctl" id="themnv"><input id="tennv" placeholder="Tên nhân viên" aria-label="Tên nhân viên" maxlength="40"><button type="submit">Thêm nhân viên</button></form></div>
   <div class="nvgrid" id="nvgrid"></div>
 </div></section>
 
@@ -331,17 +331,14 @@ async function ghApi(b){
     const e=new Error(j.why||({denied:'Chưa được cấp quyền',forbidden:'Bạn không có quyền sửa mục này',auth:'Cần đăng nhập lại'}[j.err])||'Lỗi máy chủ');e.code=j.err;throw e}
   return j}
 function ghApply(j){if(j.me)GH.me=j.me;const t=new Set();
-  if(j.nv){GH.cache.nv={};j.nv.forEach(v=>GH.cache.nv[v.id]=v);t.add('nv')}
   (j.ch||[]).forEach(c=>{if(!GH.cache[c.l])return;if(c.d===null)delete GH.cache[c.l][c.id];else GH.cache[c.l][c.id]=c.d;t.add(c.l)});
   if(j.ts)GH.ts=Math.max(GH.ts,j.ts);['cauhinh','cum','nv','tuan','xa'].filter(n=>t.has(n)).forEach(ghEmit)}
 const ghDb={
   collection:n=>({onSnapshot:(cb)=>{(GH.ls[n]=GH.ls[n]||[]).push(cb);cb(ghSnap(n));return()=>{}}}),
   doc:p=>{const i=p.indexOf('/'),l=p.slice(0,i),id=p.slice(i+1);return {
-    set:async d=>{if(l==='nv'){const j=await ghApi({a:'nv',email:id,ten:d.ten,vt:d.vt||'Nhân viên'});ghApply({nv:j.nv});return}
-      const prev=GH.cache[l][id];GH.cache[l][id]=d;
+    set:async d=>{const prev=GH.cache[l][id];GH.cache[l][id]=d;
       try{await ghApi({a:'set',l:l,id:id,d:d})}catch(e){if(prev)GH.cache[l][id]=prev;else delete GH.cache[l][id];GH.revert&&GH.revert(l,id,prev);GH.toast&&GH.toast(e.message);throw e}},
-    delete:async()=>{if(l==='nv'){try{const j=await ghApi({a:'nv',email:id,xoa:true});ghApply({nv:j.nv})}catch(e){GH.toast&&GH.toast(e.message);ghEmit('nv');throw e}return}
-      const prev=GH.cache[l][id];delete GH.cache[l][id];try{await ghApi({a:'set',l:l,id:id,d:null})}catch(e){if(prev)GH.cache[l][id]=prev;GH.revert&&GH.revert(l,id,prev);throw e}}}}
+    delete:async()=>{const prev=GH.cache[l][id];delete GH.cache[l][id];try{await ghApi({a:'set',l:l,id:id,d:null})}catch(e){if(prev)GH.cache[l][id]=prev;GH.revert&&GH.revert(l,id,prev);GH.toast&&GH.toast(e.message);throw e}}}}
 };
 function ghShow(m){$g('ghl').hidden=false;$g('ghmsg').textContent=m||''}
 function ghJwt(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}}
@@ -353,7 +350,7 @@ async function ghStart(tok){GH.token=tok;try{sessionStorage.setItem('ghTok',tok)
     if(e.code==='denied'){const p=ghJwt(tok)||{};ghShow('Email '+(p.email||'')+' chưa được cấp quyền. Liên hệ giám đốc trung tâm để được thêm vào danh sách, rồi đăng nhập lại.')}
     else if(e.code==='auth')ghShow('Đăng nhập chưa hợp lệ, vui lòng thử lại.');else ghShow(e.message)}}
 function ghBadge(){const m=GH.me;if(!m)return;const b=$g('ghme');b.hidden=false;
-  const ql=m.vt==='Giám đốc'||m.vt==='TPKD';document.body.classList.toggle('r-gd',ql);document.body.classList.toggle('r-khac',!ql);document.body.classList.toggle('r-noql',m.vt!=='Giám đốc');document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');
+  const ql=m.vt==='Giám đốc'||m.vt==='TPKD';document.body.classList.toggle('r-gd',ql);document.body.classList.toggle('r-khac',!ql);document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');
   b.innerHTML='';const s=document.createElement('span');s.textContent=m.ten+' · '+m.vt;b.appendChild(s);
   if(m.vt==='Giám đốc'&&GH_SHEET.startsWith('https://')){const a=document.createElement('a');a.href=GH_SHEET;a.target='_blank';a.rel='noopener';a.textContent='Bảng phân quyền';b.appendChild(a)}
   const o=document.createElement('button');o.type='button';o.textContent='Đăng xuất';o.onclick=()=>{try{sessionStorage.removeItem('ghTok');google.accounts.id.disableAutoSelect()}catch(e){}location.reload()};b.appendChild(o)}
@@ -603,8 +600,9 @@ $('nvgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.loc!==undefined){nvf=nvf===b.dataset.loc?'':b.dataset.loc;$('nvloc').value=nvf;if(lop!=='nv')$('lop').querySelector('[data-k=nv]').click();paintAll();$('map').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(b.dataset.giao){startGiao(b.dataset.giao);return}
   if(b.dataset.del){if(b.dataset.ok){delNv(b.dataset.del)}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Xóa'}},3000)}}});
-$('themnv').addEventListener('submit',async e=>{e.preventDefault();const t=$('tennv').value.trim(),em=$('emnv').value.trim().toLowerCase(),vt=$('vtnv').value;if(!em)return;
-  try{const j=await ghApi({a:'nv',email:em,ten:t||em,vt:vt});ghApply({nv:j.nv});$('tennv').value='';$('emnv').value='';toast('Đã cấp quyền cho '+(t||em),1)}catch(err){toast(err.message)}});
+$('themnv').addEventListener('submit',e=>{e.preventDefault();const t=$('tennv').value.trim();if(!t)return;
+  const used=new Set(Object.values(NV).map(n=>n.mau));const mau=PAL.find(c=>!used.has(c))||PAL[Object.keys(NV).length%PAL.length];
+  const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);NV[id]={id,ten:t,mau};$('tennv').value='';saveNv(id);paintAll()});
 function giaoTxt(){$('giaotxt').innerHTML=`<span>Giao cho <b>${esc(NV[giaoNv].ten)}</b> mục:</span> `+IT.map(([k,n])=>`<button type="button" class="gk" data-k="${k}" aria-pressed="${k===nvk}">${n}</button>`).join('')+`<span class="gh">Bấm vào xã để giao, bấm lại để bỏ giao.</span>`}
 function startGiao(id){if(gomCum)$('gomtat').click();giaoNv=id;if(lop!=='nv')$('lop').querySelector('[data-k=nv]').click();$('giao').classList.add('on');giaoTxt();$('map').scrollIntoView({behavior:'smooth',block:'center'})}
 $('giaotxt').addEventListener('click',e=>{const b=e.target.closest('.gk');if(b)setNvk(b.dataset.k)});
@@ -823,10 +821,8 @@ const fail=()=>{const st=$('fst');if(st)st.textContent='Lưu thất bại — ki
 function toast(m,ok){const t=$('toast');t.textContent=m;t.style.background=ok?'var(--deep)':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 GH.toast=toast;GH.revert=(l,id,prev)=>{if(l==='xa'){if(prev)S[id]={...prev};else delete S[id]}if(l==='cum'){if(prev)CO[id]={...prev};else delete CO[id]}if(l==='cauhinh'&&id==='han'){for(const [k] of IT)HAN[k]=prev&&okD(prev[k])?prev[k]:''}paintAll()};
 const isGD=()=>!!(GH.me&&(GH.me.vt==='Giám đốc'||GH.me.vt==='TPKD'));
-const isTruong=w=>{const c=CC[cumId(w)];return !!(c&&c.truong&&GH.me&&c.truong===GH.me.email)};
-function canKey(id,k){if(!GH.me)return false;if(isGD())return true;if(GH.me.vt==='Chỉ xem')return false;const w=X[id],r=rec(id),tr=isTruong(w);
-  if(k==='cum')return false;if(/^n_|^h_/.test(k)||k==='nv')return tr;if(IT.some(([x])=>x===k))return tr||nvId(r,k)===GH.me.email;
-  return tr||IT.some(([x])=>nvId(r,x)===GH.me.email)}
+function canKey(id,k){if(!GH.me)return false;if(isGD())return true;if(GH.me.vt==='Chỉ xem')return false;
+  return !(k==='cum'||k==='nv'||/^n_|^h_/.test(k))}
 function upd(id,patch){if(GH.me&&Object.keys(patch).some(k=>!/^x_/.test(k)&&k!=='luc'&&!canKey(id,k))){toast(GH.me.vt==='Chỉ xem'?'Tài khoản của bạn chỉ được xem':'Bạn không có quyền sửa mục này ở xã này');return}const o=rec(id);for(const [k] of IT)if(k in patch){const v=+patch[k];if(v===2&&+o[k]!==2)patch['x_'+k]=today();if(v!==2)patch['x_'+k]=''}
   if('sk' in patch&&+patch.sk===3&&+o.sk!==3&&!o.skd&&!patch.skd)patch.skd=today();
   const r={...o,...patch,luc:now()};S[id]=r;paintAll();

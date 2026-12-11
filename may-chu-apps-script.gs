@@ -51,18 +51,12 @@ function allowed(me,l,id,prev,d,m){
   if(QL.indexOf(me.vt)>=0)return '';
   if(me.vt==='Chỉ xem')return 'Tài khoản chỉ được xem';
   if(l==='tuan')return '';
-  if(l!=='xa')return 'Chỉ giám đốc được sửa phần này';
-  const cid=cumOf(id,prev);const cd=m['cum/'+cid];
-  const truong=!!(cd&&cd.d&&String(cd.d.truong||'')===me.email);
+  if(l!=='xa')return 'Chỉ giám đốc hoặc TPKD được sửa phần này';
   const keys={};Object.keys(prev).concat(Object.keys(d)).forEach(k=>keys[k]=1);
-  const giao=IT.some(k=>nvId(prev,k)===me.email);
   for(const k in keys){
     if(k==='luc'||k==='id'||/^x_/.test(k))continue;
     if(JSON.stringify(prev[k]===undefined?null:prev[k])===JSON.stringify(d[k]===undefined?null:d[k]))continue;
-    if(k==='cum')return 'Chỉ giám đốc được đổi cụm';
-    if(/^n_|^h_/.test(k)||k==='nv'){if(!truong)return 'Chỉ giám đốc hoặc trưởng cụm được giao người, đặt hạn';continue}
-    if(IT.indexOf(k)>=0){if(!truong&&nvId(prev,k)!==me.email)return 'Bạn không phụ trách hạng mục này';continue}
-    if(!truong&&!giao)return 'Bạn không phụ trách xã này';
+    if(k==='cum'||k==='nv'||/^n_|^h_/.test(k))return 'Chỉ giám đốc hoặc TPKD được giao người, đổi cụm, đặt hạn';
   }
   return '';
 }
@@ -79,10 +73,10 @@ function doPost(e){
     const me={email:em,ten:u.ten,vt:u.vt};
     if(q.a==='load'||q.a==='poll'){const m=readAll();const since=+q.since||0;const ch=[];let ts=since;
       for(const k in m){const r=m[k];if(q.a==='load'||r.t>since){ch.push({l:r.l,id:r.id,d:r.d});}ts=Math.max(ts,r.t)}
-      return out({ok:true,me:me,nv:nvList(us),ch:ch,ts:ts})}
+      return out({ok:true,me:me,ch:ch,ts:ts})}
     if(q.a==='set'){
       const l=String(q.l),id=String(q.id);
-      if(!/^(xa|cum|cauhinh|tuan)$/.test(l)||!/^[\w-]{1,60}$/.test(id))return out({ok:false,err:'bad'});
+      if(!/^(xa|cum|cauhinh|tuan|nv)$/.test(l)||!/^[\w-]{1,60}$/.test(id))return out({ok:false,err:'bad'});
       const lock=LockService.getScriptLock();lock.waitLock(20000);
       try{const m=readAll();const old=m[l+'/'+id];const prev=old&&old.d?old.d:{};const d=q.d===null?null:q.d;
         const why=allowed(me,l,id,prev,d||{},m);if(why)return out({ok:false,err:'forbidden',why:why});
