@@ -10,9 +10,9 @@
    PICTURE: bản đồ 237 xã/phường, tô theo tiến độ, nhân viên hoặc đối thủ; bấm để cập nhật
    COLOUR and TYPE: trắng + đen + một mảng xanh bạc hà; Be Vietnam Pro
    LAYOUT: tiêu đề + thẻ tỉnh, bản đồ lớn + khung cập nhật, rồi nhân viên, đối thủ, bảng xã */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e100f);--ink:light-dark(#0d0f0e,#eef3f0);--mut:light-dark(#5d6661,#9aa69f);--line:light-dark(#e2e6e4,#262b28);--card:light-dark(#f5f7f6,#161a18);--mint:#b8f5d0;--deep:light-dark(#0b7a4f,#5fe0a0);
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e100f);--ink:light-dark(#0d0f0e,#eef3f0);--mut:light-dark(#5d6661,#9aa69f);--line:light-dark(#e2e6e4,#262b28);--card:light-dark(#f5f7f6,#161a18);--mint:#b8f5d0;--deep:light-dark(#0b7a4f,#5fe0a0);
 --s0:light-dark(#eceeed,#222725);--s1:light-dark(#d9f8e5,#1f4a35);--s2:light-dark(#b8f5d0,#23704b);--s3:light-dark(#6fdca2,#2e9a66);--s4:light-dark(#23b273,#45c486);--s5:light-dark(#0b7a4f,#8ff0bd);--half:light-dark(#ffd98a,#8a6a1f);--red:light-dark(#d93a2b,#ff6b5c);--sk1:light-dark(#cfe0ff,#24406b);--s4t:light-dark(#ffffff,#0d0f0e);--redl:light-dark(#f8c1b8,#6b2a22)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
@@ -32,7 +32,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .ghb h1{font-size:28px;font-weight:800}.ghb p{margin:0;color:#4b5650}.ghm{min-height:1.5em;font-weight:600;color:#b3261e!important}
 .ghme{position:fixed;top:10px;right:10px;z-index:30;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;box-shadow:0 4px 14px rgb(0 0 0/.2);max-width:calc(100vw - 20px)}
 .ghme span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ghme a{color:var(--mint);font-weight:600;white-space:nowrap}.ghme button{border:0;border-radius:999px;background:var(--bg);color:var(--ink);padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.ghme a{color:inherit;text-decoration:underline;font-weight:600;white-space:nowrap}.ghme button{border:0;border-radius:999px;background:var(--bg);color:var(--ink);padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:calc(100vw - 32px)}
 .toast[hidden]{display:none}
 .seg.ro{opacity:.45;pointer-events:none}
