@@ -62,6 +62,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mb .tr i{display:block;height:100%;background:#0b7a4f}.mb .tr i.h{background:#f2b84b}
 .mb span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tcu{align-items:center}.tcu>span{color:var(--mut);font-size:14px;margin-right:2px}.tcu small{color:var(--mut);font-weight:500;margin-left:4px}.tcu .chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.leg .legt{font-weight:500;color:var(--ink);margin-right:4px}
 </style>
 <section class="band top"><div class="wrap">
   <div class="hd">
@@ -579,7 +580,8 @@ function paintLeg(){let a;
   else if(lop==='cum')a=[...cumList().map(c=>[c.mau,c.ten.replace(/^Cụm /,'')]),['var(--s0)','Chưa vào cụm']];
   else if(lop==='dt')a=[['var(--s0)','Chưa ghi nhận'],['var(--redl)','Có đối thủ'],['var(--red)','Đối thủ mạnh']];
   else a=[['var(--s0)','Chưa'],['var(--half)','Đang làm'],['var(--s5)','Xong']];
-  $('leg').innerHTML=a.map(([c,t])=>`<span><i style="background:${esc(c)}"></i>${esc(t)}</span>`).join('')+(lop!=='dt'?`<span><i style="background:none;border:2px solid var(--red)"></i>Viền đỏ: đối thủ mạnh</span>`:'')+(M.w.some(w=>nQh(rec(w.id)))?`<span><i class="blk" style="background:none;border:3px solid var(--red)"></i>Nhấp nháy: quá hạn</span>`:'')}
+  const lt=(LOPS.find(x=>x[0]===lop)||['',''])[1]+(lop==='thue'?(thueMode==='cst'?' · cơ sở thuế':' · tiến độ'):lop==='nv'?' · mục '+(IT.find(x=>x[0]===nvk)||['',''])[1]:'');
+  $('leg').innerHTML=`<span class="legt">Đang tô theo: <b>${esc(lt)}</b></span>`+a.map(([c,t])=>`<span><i style="background:${esc(c)}"></i>${esc(t)}</span>`).join('')+(lop!=='dt'?`<span><i style="background:none;border:2px solid var(--red)"></i>Viền đỏ: đối thủ mạnh</span>`:'')+(M.w.some(w=>nQh(rec(w.id)))?`<span><i class="blk" style="background:none;border:3px solid var(--red)"></i>Nhấp nháy: quá hạn</span>`:'')}
 
 /* thẻ tỉnh */
 function paintTop(){
