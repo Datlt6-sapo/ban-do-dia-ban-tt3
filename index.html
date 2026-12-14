@@ -57,12 +57,13 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pv[aria-pressed=true]{outline:3px solid #0d0f0e}
 .pv .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pv b{font-size:19px}.pv .pc{font-size:26px;font-weight:800}
 .pv .k{font-size:13px;color:#4b5650}
-.mb{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.mb{display:grid;grid-template-columns:7.2em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font-size:13px}
 .mb .tr{height:8px;background:#e6ebe8;border-radius:4px;overflow:hidden;display:flex}
 .mb .tr i{display:block;height:100%;background:#0b7a4f}.mb .tr i.h{background:#f2b84b}
 .mb span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tcu{align-items:center}.tcu>span{color:var(--mut);font-size:14px;margin-right:2px}.tcu small{color:var(--mut);font-weight:500;margin-left:4px}.tcu .chip[aria-pressed=true] small{color:inherit;opacity:.75}
 .leg .legt{font-weight:500;color:var(--ink);margin-right:4px}
+.mb .dg{display:block;font-style:normal;color:#a86a00;font-weight:600;font-size:12px;line-height:1.2}
 </style>
 <section class="band top"><div class="wrap">
   <div class="hd">
@@ -593,7 +594,7 @@ function paintTop(){
     const olds=`${new Set(ws.map(cumId).filter(Boolean)).size} cụm`;
     return `<button class="pv" type="button" data-p="p:${p}" aria-pressed="${vung==='p:'+p}"><span class="r"><b>Tỉnh ${PV[p]}${p==='ld'?' <small style="font-weight:500;font-size:13px;color:#4b5650">(Thuế cơ sở 12, 13)</small>':''}</b><span class="pc">${pp}%</span></span><span class="k">${n} xã, phường · ${olds}</span>`+
     IT.map(([k,nm])=>{const x=rs.filter(r=>+r[k]===2).length,h=rs.filter(r=>+r[k]===1).length;
-      return `<span class="mb"><span>${nm}</span><span class="tr"><i style="width:${x/n*100}%"></i><i class="h" style="width:${h/n*100}%"></i></span><span>${x}/${n}</span></span>`}).join('')+`</button>`}).join('')}
+      return `<span class="mb"><span>${nm}</span><span class="tr"><i style="width:${x/n*100}%"></i><i class="h" style="width:${h/n*100}%"></i></span><span>${x}/${n} xong${h?`<em class="dg">${h} đang làm</em>`:''}</span></span>`}).join('')+`</button>`}).join('')}
 $('provs').addEventListener('click',e=>{const b=e.target.closest('.pv');if(!b)return;vung=vung===b.dataset.p?'':b.dataset.p;$('vung').value=vung;zoom();paintAll()});
 
 /* khung cập nhật */
@@ -658,7 +659,7 @@ function paintNv(){
     const q=per.reduce((a,p)=>a+p.q,0),diem=per.reduce((a,p)=>a+p.x*10+p.h*5,0)-q*10;
     const tot=per.reduce((a,p)=>a+p.c,0),pts=per.reduce((a,p)=>a+p.x*2+p.h,0),p=tot?Math.round(pts/(tot*2)*100):0;
     const xs=M.w.filter(w=>visible(w)&&hasNv(rec(w.id),n.id));
-    const bars=per.map(q=>`<span class="mb"><span>${q.nm}</span><span class="tr"><i style="width:${q.c?q.x/q.c*100:0}%"></i><i class="h" style="width:${q.c?q.h/q.c*100:0}%"></i></span><span>${q.c?q.x+'/'+q.c:'—'}${q.q?` <b class="qn">−${q.q}</b>`:''}</span></span>`).join('');
+    const bars=per.map(q=>`<span class="mb"><span>${q.nm}</span><span class="tr"><i style="width:${q.c?q.x/q.c*100:0}%"></i><i class="h" style="width:${q.c?q.h/q.c*100:0}%"></i></span><span>${q.c?q.x+'/'+q.c+' xong'+(q.h?`<em class="dg">${q.h} đang làm</em>`:''):'—'}${q.q?` <b class="qn">−${q.q}</b>`:''}</span></span>`).join('');
     const items=per.filter(q=>q.c).map(q=>q.nm).join(', ');
     return `<div class="nv ${nvf===n.id?'on':''}"><div class="r"><span class="dot" style="background:${esc(n.mau)}"></span><b>${esc(n.ten)}</b><span class="pc">${p}%</span></div>
     <div class="dd"><span class="dz">${diem} điểm</span>${q?`<span class="qz">quá hạn ${q} mục · trừ ${q*10}</span>`:''}</div>
@@ -688,7 +689,7 @@ function paintCum(){
   $('cumgrid').innerHTML=cumList().map(c=>{const ws=M.w.filter(w=>cumId(w)===c.id),rs=ws.map(w=>rec(w.id)),n=ws.length;
     const p=n?Math.round(rs.reduce((a,r)=>a+sc(r),0)/(n*8)*100):0;
     const bars=IT.map(([k,nm])=>{const x=rs.filter(r=>+r[k]===2).length,h=rs.filter(r=>+r[k]===1).length;
-      return `<span class="mb"><span>${nm}</span><span class="tr"><i style="width:${n?x/n*100:0}%"></i><i class="h" style="width:${n?h/n*100:0}%"></i></span><span>${x}/${n}</span></span>`}).join('');
+      return `<span class="mb"><span>${nm}</span><span class="tr"><i style="width:${n?x/n*100:0}%"></i><i class="h" style="width:${n?h/n*100:0}%"></i></span><span>${x}/${n} xong${h?`<em class="dg">${h} đang làm</em>`:''}</span></span>`}).join('');
     const prov=PORD.filter(pp=>ws.some(w=>w.p===pp)).map(pp=>PV[pp]).join(', ');
     const tr=c.truong&&NV[c.truong]?NV[c.truong]:null;
     const head=suaCum===c.id?`<form class="ren" data-id="${esc(c.id)}"><input value="${esc(c.ten)}" maxlength="50" aria-label="Tên cụm"><button type="submit">Lưu</button></form>`
