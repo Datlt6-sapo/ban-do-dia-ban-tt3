@@ -61,6 +61,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mb .tr{height:8px;background:#e6ebe8;border-radius:4px;overflow:hidden;display:flex}
 .mb .tr i{display:block;height:100%;background:#0b7a4f}.mb .tr i.h{background:#f2b84b}
 .mb span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tcu{align-items:center}.tcu>span{color:var(--mut);font-size:14px;margin-right:2px}.tcu small{color:var(--mut);font-weight:500;margin-left:4px}.tcu .chip[aria-pressed=true] small{color:inherit;opacity:.75}
 </style>
 <section class="band top"><div class="wrap">
   <div class="hd">
@@ -252,6 +253,7 @@ button,input,textarea,select{font:inherit;color:inherit}
       <select id="nvloc" aria-label="Lọc theo nhân viên"></select>
       <label><input type="checkbox" id="hienten" checked> Hiện tên xã</label>
     </div>
+    <div class="chips sm tcu" id="tcu" role="group" aria-label="Lọc theo tỉnh cũ"></div>
     <div class="giao" id="gan"><span id="gantxt"></span><button type="button" id="gantat">Xong, tắt gán nhanh</button></div>
     <datalist id="dscst"></datalist>
     <div class="giao" id="gom"><span id="gomtxt"></span><button type="button" id="gomtat">Xong, tắt gom xã</button></div>
@@ -440,7 +442,10 @@ const cumId=w=>{const c=rec(w.id).cum;if(c==='_')return '';const id=c&&CC[c]?c:w
 const cumList=()=>Object.values(CC).sort((a,b)=>a.ten.localeCompare(b.ten,'vi'));
 const ORDER=PORD.flatMap(p=>M.w.filter(w=>w.p===p).sort((a,b)=>a.n.localeCompare(b.n,'vi')).map(w=>w.id));
 const ordered=()=>ORDER.slice().sort((a,b)=>{const ca=CC[cumId(X[a])],cb=CC[cumId(X[b])];return PORD.indexOf(X[a].p)-PORD.indexOf(X[b].p)||(ca?ca.ten:'~').localeCompare(cb?cb.ten:'~','vi')||X[a].n.localeCompare(X[b].n,'vi')});
-const inVung=w=>!vung||(vung.startsWith('p:')?w.p===vung.slice(2):cumId(w)===vung.slice(2));
+const TCU=['Gia Lai','Bình Định','Đắk Lắk','Phú Yên','Đắk Nông'];
+const inVung=w=>!vung||(vung.startsWith('p:')?w.p===vung.slice(2):vung.startsWith('o:')?w.op===vung.slice(2):cumId(w)===vung.slice(2));
+const vungTen=v=>v.startsWith('p:')?'Tỉnh '+PV[v.slice(2)]:v.startsWith('o:')?'Tỉnh '+v.slice(2)+' (cũ)':(CC[v.slice(2)]||{ten:''}).ten;
+function paintTcu(){$('tcu').innerHTML='<span>Tỉnh cũ:</span>'+TCU.map(t=>`<button type="button" class="chip" data-o="o:${t}" aria-pressed="${vung==='o:'+t}">${t}<small>${M.w.filter(w=>w.op===t).length}</small></button>`).join('')}
 const visible=w=>inVung(w)&&(!nvf||(nvf==='_'?unAny(rec(w.id)):hasNv(rec(w.id),nvf)));
 const nvList=()=>Object.values(NV).sort((a,b)=>a.ten.localeCompare(b.ten,'vi'));
 
@@ -554,11 +559,12 @@ $('dtchon').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
   if(b.dataset.t==='nv'){setNvk(b.dataset.k);return}
   if(b.dataset.t==='th'){thueMode=b.dataset.k;paintSub();paintMap();paintLeg();return}
   if(b.dataset.t==='gan'){const n=$('cstnhap').value.trim();if(!n){$('cstnhap').focus();return}startGan(n);return}dtk=b.dataset.k;paintSub();paintMap()});
-function paintVung(){$('vung').innerHTML=`<option value="">Toàn vùng</option>`+PORD.map(p=>`<option value="p:${p}">Tỉnh ${PV[p]}</option>`).join('')+
+function paintVung(){paintTcu();$('vung').innerHTML=`<option value="">Toàn vùng</option>`+PORD.map(p=>`<option value="p:${p}">Tỉnh ${PV[p]}</option>`).join('')+TCU.map(t=>`<option value="o:${t}">${t} cũ</option>`).join('')+
   `<optgroup label="Cụm">`+cumList().map(c=>`<option value="c:${esc(c.id)}">${esc(c.ten)}</option>`).join('')+`</optgroup>`;
   if(![...$('vung').options].some(o=>o.value===vung)){vung=''}$('vung').value=vung;
   const dx=$('dangxem');if(!vung){dx.hidden=true;return}dx.hidden=false;
-  dx.textContent='Đang xem: '+(vung.startsWith('p:')?'Tỉnh '+PV[vung.slice(2)]:(CC[vung.slice(2)]||{ten:''}).ten)+'  ✕'}
+  dx.textContent='Đang xem: '+vungTen(vung)+'  ✕'}
+$('tcu').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;vung=vung===b.dataset.o?'':b.dataset.o;$('vung').value=vung;zoom();paintAll()});
 $('dangxem').addEventListener('click',()=>{vung='';zoom();paintAll()});
 $('vung').addEventListener('change',e=>{vung=e.target.value;zoom();paintAll()});
 $('nvloc').addEventListener('change',e=>{nvf=e.target.value;paintAll()});
@@ -812,7 +818,7 @@ $('hanrow').addEventListener('change',e=>{const i=e.target.closest('input[data-k
 function baoCao(){const den=okD($('bcden').value)?$('bcden').value:today(),tu=addD(den,-6);
   const inW=s=>okD(s)&&s>=tu&&s<=den;
   const ws=M.w.filter(visible),n=ws.length,rs=ws.map(w=>({w,r:rec(w.id)}));
-  const pham=vung?(vung.startsWith('p:')?'Tỉnh '+PV[vung.slice(2)]:(CC[vung.slice(2)]||{ten:''}).ten):'Gia Lai, Đắk Lắk và Lâm Đồng (Thuế cơ sở 12, 13)';
+  const pham=vung?vungTen(vung):'Gia Lai, Đắk Lắk và Lâm Đồng (Thuế cơ sở 12, 13)';
   const P=a=>Math.round(a.reduce((s,x)=>s+sc(x.r),0)/(Math.max(a.length,1)*8)*100);
   const L=[];
   L.push(`BÁO CÁO TUẦN ${fd(tu)} – ${fd(den)}/${den.slice(0,4)}`);
