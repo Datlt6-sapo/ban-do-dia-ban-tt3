@@ -52,6 +52,10 @@ function readAll(){const v=sh('DuLieu').getDataRange().getValues();const m={};
 function nvId(r,k){return r['n_'+k]!==undefined?String(r['n_'+k]||''):String(r.nv||'')}
 function cumOf(id,r){const c=r.cum;return c?(c==='_'?'':c):(K[id]||'')}
 function allowed(me,l,id,prev,d,m){
+  if(me.vt!=='Giám đốc'){
+    if(l==='cum')return 'Chỉ Giám đốc trung tâm được sửa cụm';
+    if(l==='xa'&&JSON.stringify(prev.cum===undefined?null:prev.cum)!==JSON.stringify(d.cum===undefined?null:d.cum))return 'Chỉ Giám đốc trung tâm được đổi cụm của xã';
+  }
   if(QL.indexOf(me.vt)>=0)return '';
   if(me.vt==='Chỉ xem')return 'Tài khoản chỉ được xem';
   if(l==='tuan')return '';

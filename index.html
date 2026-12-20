@@ -38,6 +38,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .seg.ro{opacity:.45;pointer-events:none}
 .r-khac #themcum,.r-khac [data-giao],.r-khac #themnv,.r-khac [data-del],.r-khac [data-gom],.r-khac [data-ren],.r-khac [data-xc]{display:none!important}
 .r-khac #hanrow input,.r-khac .tru select{pointer-events:none;opacity:.6}
+.r-ngd #themcum,.r-ngd [data-gom],.r-ngd [data-ren],.r-ngd [data-xc]{display:none!important}
+.r-ngd .tru select{pointer-events:none;opacity:.6}
 .r-xem .tag{pointer-events:none}
 @media(max-width:600px){.ghme{top:auto;bottom:10px}}
 </style>
@@ -396,7 +398,7 @@ async function ghStart(tok){if(tok){GH.token=tok;GH.sid=null}
     if(e.code==='denied'){const p=(tok&&ghJwt(tok))||{};ghShow('Email '+(p.email||'này')+' chưa được cấp quyền. Liên hệ giám đốc trung tâm để được thêm vào danh sách, rồi đăng nhập lại.')}
     else if(e.code==='auth')ghShow(tok?'Đăng nhập chưa hợp lệ, vui lòng thử lại.':'Vui lòng đăng nhập.');else ghShow(e.message)}}
 function ghBadge(){const m=GH.me;if(!m)return;const b=$g('ghme');b.hidden=false;
-  const ql=m.vt==='Giám đốc'||m.vt==='TPKD';document.body.classList.toggle('r-gd',ql);document.body.classList.toggle('r-khac',!ql);document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');
+  const ql=m.vt==='Giám đốc'||m.vt==='TPKD';document.body.classList.toggle('r-gd',ql);document.body.classList.toggle('r-khac',!ql);document.body.classList.toggle('r-xem',m.vt==='Chỉ xem');document.body.classList.toggle('r-ngd',m.vt!=='Giám đốc');
   b.innerHTML='';const s=document.createElement('span');s.textContent=m.ten+' · '+m.vt;b.appendChild(s);
   if(m.vt==='Giám đốc'&&GH_SHEET.startsWith('https://')){const a=document.createElement('a');a.href=GH_SHEET;a.target='_blank';a.rel='noopener';a.textContent='Bảng phân quyền';b.appendChild(a)}
   const o=document.createElement('button');o.type='button';o.textContent='Đăng xuất';o.onclick=async()=>{const s=GH.sid;try{localStorage.removeItem('ghSid');google.accounts.id.disableAutoSelect()}catch(e){}if(s){try{await fetch(GH_API,{method:'POST',body:JSON.stringify({a:'logout',sid:s})})}catch(e){}}location.reload()};b.appendChild(o)}
@@ -681,7 +683,7 @@ function refreshPanel(){if(!sel||!$('fst'))return;const r=rec(sel);
   for(const [id,k] of [['fkhn','khn'],['fgc','gc']]){const el=$(id);if(document.activeElement!==el)el.value=r[k]||''}
   if(GH.me){$('panel').querySelectorAll('.seg').forEach(g=>g.classList.toggle('ro',!canKey(sel,g.dataset.k)));
     $('panel').querySelectorAll('.fnv').forEach(f=>{const no=!canKey(sel,'n_'+f.dataset.k);f.querySelectorAll('button,input').forEach(x=>x.disabled=no);if(no)f.classList.remove('mo')});$('panel').querySelectorAll('.fh').forEach(f=>f.disabled=!canKey(sel,'h_'+f.dataset.k));
-    $('fcum').disabled=!isGD();const ed=canKey(sel,'gc');['fkhn','fgc','fcst','fskd','fsksl','dmten','dmvai','dmsdt'].forEach(x=>{const el=$(x);if(el)el.disabled=!ed});
+    $('fcum').disabled=!isGDTT();const ed=canKey(sel,'gc');['fkhn','fgc','fcst','fskd','fsksl','dmten','dmvai','dmsdt'].forEach(x=>{const el=$(x);if(el)el.disabled=!ed});
     $('dmf').querySelector('button').disabled=!ed;$('panel').querySelectorAll('[data-xdm],[data-bohan]').forEach(x=>x.hidden=!ed)}
   $('fst').textContent=(r.luc?'Cập nhật lần cuối: '+r.luc:'Chưa có cập nhật')+(local?' · đang lưu trên máy này':'')+(GH.me&&!canKey(sel,'gc')?' · bạn chỉ được xem xã này':'')}
 $('panel').addEventListener('click',e=>{
@@ -952,13 +954,14 @@ const fail=()=>{const st=$('fst');if(st)st.textContent='Lưu thất bại — ki
 function toast(m,ok){const t=$('toast');t.textContent=m;t.style.background=ok?'var(--deep)':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 GH.toast=toast;GH.revert=(l,id,prev)=>{if(l==='xa'){if(prev)S[id]={...prev};else delete S[id]}if(l==='cum'){if(prev)CO[id]={...prev};else delete CO[id]}if(l==='cauhinh'&&id==='han'){for(const [k] of IT)HAN[k]=prev&&okD(prev[k])?prev[k]:''}paintAll()};
 const isGD=()=>!!(GH.me&&(GH.me.vt==='Giám đốc'||GH.me.vt==='TPKD'));
-function canKey(id,k){if(!GH.me)return false;if(isGD())return true;if(GH.me.vt==='Chỉ xem')return false;
+const isGDTT=()=>!!(GH.me&&GH.me.vt==='Giám đốc');
+function canKey(id,k){if(!GH.me)return false;if(k==='cum')return isGDTT();if(isGD())return true;if(GH.me.vt==='Chỉ xem')return false;
   return !(k==='cum'||k==='nv'||/^n_|^h_/.test(k))}
 function upd(id,patch){if(GH.me&&Object.keys(patch).some(k=>!/^x_/.test(k)&&k!=='luc'&&!canKey(id,k))){toast(GH.me.vt==='Chỉ xem'?'Tài khoản của bạn chỉ được xem':'Bạn không có quyền sửa mục này ở xã này');return}const o=rec(id);for(const [k] of IT)if(k in patch){const v=+patch[k];if(v===2&&+o[k]!==2)patch['x_'+k]=today();if(v!==2)patch['x_'+k]=''}
   if('sk' in patch&&+patch.sk===3&&+o.sk!==3&&!o.skd&&!patch.skd)patch.skd=today();
   const r={...o,...patch,luc:now()};S[id]=r;paintAll();
   if(db)db.doc('xa/'+id).set({...r,id}).catch(fail);else saveLocal();snapWeek()}
-function saveCum(id,patch){if(!isGD()){toast('Chỉ giám đốc được sửa cụm');paintAll();return}CO[id]={...(CO[id]||{}),...patch,id};if(patch.xoa&&vung==='c:'+id){vung='';zoom()}if(patch.xoa&&gomCum===id)$('gomtat').click();paintAll();
+function saveCum(id,patch){if(!isGDTT()){toast('Chỉ Giám đốc trung tâm được sửa cụm');paintAll();return}CO[id]={...(CO[id]||{}),...patch,id};if(patch.xoa&&vung==='c:'+id){vung='';zoom()}if(patch.xoa&&gomCum===id)$('gomtat').click();paintAll();
   if(db)db.doc('cum/'+id).set(CO[id]).catch(fail);else saveLocal()}
 function saveHan(){if(!isGD()){toast('Chỉ giám đốc được đặt hạn chung');return}if(db)db.doc('cauhinh/han').set({...HAN}).catch(fail);else saveLocal()}
 function saveNv(id){if(db)db.doc('nv/'+id).set(NV[id]).catch(fail);else saveLocal()}
